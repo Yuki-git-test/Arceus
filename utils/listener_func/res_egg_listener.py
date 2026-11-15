@@ -11,6 +11,8 @@ from Constants.vn_allstars_constants import (
     YUKI_SERVER_ID,
     KHY_BOT_SERVER,
     KHY_BOT_SERVER_RS,
+    KURI_SERVER_ID,
+    KURI_RS_CHANNEL_ID,
 )
 from Constants.clan_wars_constants import CLAN_WARS_TEXT_CHANNELS, CLAN_WARS_SERVER_ID
 from utils.functions.message_link import get_jump_to_message_link
@@ -54,6 +56,8 @@ def get_rarespawn_channel(guild: discord.Guild):
         return guild.get_channel(CLAN_WARS_TEXT_CHANNELS.rarespawn)
     if guild.id == KHY_BOT_SERVER:
         return guild.get_channel(KHY_BOT_SERVER_RS)
+    if guild.id == KURI_SERVER_ID:
+        return guild.get_channel(KURI_RS_CHANNEL_ID)
     else:
         return guild.get_channel(VN_ALLSTARS_TEXT_CHANNELS.rare_spawn)  # Fallback to VNA rare spawn channel
 

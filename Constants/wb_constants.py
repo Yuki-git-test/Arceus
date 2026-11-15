@@ -2,6 +2,13 @@ GOLDEN_ONIX_URL = "https://graphics.tppcrpg.net/xy/golden/095M.gif?quality=lossl
 WB_AUTHOR_ICON_URL = "https://media.discordapp.net/attachments/1394913073520967680/1415819377802084432/1248144585688092702.png?ex=68c4980c&is=68c3468c&hm=d114548fc2702b0ecba7f56abe86a2f8c502d81e976aa6bfca22dfbdf8f395a6&=&format=webp&quality=lossless&width=113&height=113"
 
 
+class WBEmojis:
+    Gmax = "<:gigantamax:1300780191710314496>"
+    Sgmax = "<:shinygigantamax:1300780198085656627>"
+    WB_Spawn = "<:world_boss_spawned:1300780186073170051>"
+    eet = "<:eet:1570724060428767232>"
+
+
 class REGULAR_GMAX_URL:
     alcremie = "https://play.pokemonshowdown.com/sprites/xyani/alcremie-gmax.gif?quality=lossless"
     appletun = "https://play.pokemonshowdown.com/sprites/xyani/flapple-gmax.gif?quality=lossless"

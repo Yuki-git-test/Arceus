@@ -17,7 +17,7 @@ from utils.db.market_value_db import load_market_cache_from_db
 from .ev_tracker_cache import load_ev_tracker_cache
 from .catchlist_cache import load_catchlist_cache
 from .active_wb_cache import load_active_wb_cache
-
+from .wb_sub_cache  import load_wb_ping_cache
 
 async def load_all_cache(bot: discord.Client):
     """
@@ -70,6 +70,9 @@ async def load_all_cache(bot: discord.Client):
 
         # Load Catchlist Cache
         await load_catchlist_cache(bot)
+
+        # Load WB Ping Cache
+        await load_wb_ping_cache(bot)
 
     except Exception as e:
         pretty_log(

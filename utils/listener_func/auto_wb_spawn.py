@@ -10,7 +10,7 @@ import discord
 from discord import Object
 from discord.ext import commands
 
-
+from utils.listener_func.wb_sub import ping_wb_subscribers
 from Constants.variables import CC_BUMP_CHANNEL_ID, CC_GUILD_ID
 from Constants.vn_allstars_constants import (
     DEFAULT_EMBED_COLOR,
@@ -643,6 +643,7 @@ async def auto_wb_ping(
                 boss_name=formatted_active_boss_name,
                 wb_timestamp=timestamp_value,
             )
+        await ping_wb_subscribers(bot=bot, message=wb_msg)
 
     except Exception as e:
         pretty_log(

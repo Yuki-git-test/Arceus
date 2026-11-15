@@ -245,3 +245,25 @@ active_wb_cache: dict[str, dict[str, int | str]] = {}
 #     "wb_timestamp": int,
 # },
 # }
+
+
+# 💜────────────────────────────────────────────
+#       🟣 WB Ping Cache 🌸
+# 💜────────────────────────────────────────────
+WB_PING_CACHE: dict[int, dict[str, dict]] = {}
+# Structure:
+# {
+#   user_id: {
+#       boss_name: {
+#           "user_id": ..,
+#           "user_name": ..,
+#           "variant": ..,
+#           "boss_name": ..,
+#           "mode": ..,
+#           "channel_id": ..,
+#           "created_at": ..
+#       },
+#       ...
+#   },
+#   ...
+# }

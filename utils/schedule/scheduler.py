@@ -36,7 +36,7 @@ def format_next_run_manila(next_run_time):
 
 
 # 🌈─────────────────────────────────────────────────────────────
-# 💙 Minccino Scheduler Setup (setup_scheduler)
+# 💙 Arceus Scheduler Setup (setup_scheduler)
 # 🌈─────────────────────────────────────────────────────────────
 async def setup_scheduler(bot):
 
@@ -168,7 +168,7 @@ async def setup_scheduler(bot):
             message=f"Failed to schedule monthly catchlist reset job: {e}",
             bot=bot,
         )
-        
+
     # ✨─────────────────────────────────────────────────────────
     # 🎯 Clan Wars Sub Reset Ping — Everyday at 12:00 AM Est
     # ✨─────────────────────────────────────────────────────────

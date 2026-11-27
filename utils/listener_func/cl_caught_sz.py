@@ -102,9 +102,9 @@ async def catchlist_sz_caught_listener(
         if result.rank_up:
             content = f"{member.mention} you have ranked up! Please check ;catchlist for your new rank!"
             await after_message.channel.send(content)
-        elif result.exp_needed is not None:
+        """elif result.exp_needed is not None:
             await after_message.channel.send(
                 f"{member.mention} you need **{result.exp_needed:,} EXP** to rank up!"
-            )
+            )"""
     finally:
         _catches_in_flight.discard(catch_key)

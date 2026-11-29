@@ -45,7 +45,7 @@ RARE_EGG_EXCLUSIVES = [
     "nickit",
 ]
 SUPER_RARE_EGG_EXCLUSIVE = ["carbink", "mimikyu"]
-
+LEGENDARY_EGG_EXCLUSIVE = ["victini", "manaphy", "phione"]
 
 def get_rarespawn_channel(guild: discord.Guild):
     if guild.id == VNA_SERVER_ID:
@@ -107,16 +107,19 @@ async def handle_res_egg_hatch(bot: discord.Client, message: discord.Message):
     if (
         hatched_mon.lower() not in RARE_EGG_EXCLUSIVES
         and hatched_mon.lower() not in SUPER_RARE_EGG_EXCLUSIVE
+        and hatched_mon.lower() not in LEGENDARY_EGG_EXCLUSIVE
         and "shiny" not in hatched_mon.lower()
         and "golden" not in hatched_mon.lower()
     ):
         debug_log(f"{hatched_mon} is not a rare, shiny, or golden hatch; ignoring it.")
         return
-
+    
     if hatched_mon.lower() in RARE_EGG_EXCLUSIVES:
         display_name = f"{VN_ALLSTARS_EMOJIS.vna_rare} {hatched_mon.title()}"
     elif hatched_mon.lower() in SUPER_RARE_EGG_EXCLUSIVE:
         display_name = f"{VN_ALLSTARS_EMOJIS.vna_superrare} {hatched_mon.title()}"
+    elif hatched_mon.lower() in LEGENDARY_EGG_EXCLUSIVE:
+        display_name = f"{VN_ALLSTARS_EMOJIS.vna_legendary} {hatched_mon.title()}"
     elif "shiny" in hatched_mon.lower():
         # Remove Shiny from the name for display
         clean_name = hatched_mon.lower().replace("shiny", "").strip()

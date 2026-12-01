@@ -84,6 +84,9 @@ async def upsert_catchlist_rank(
                 VALUES ($1, $2, $3, '[]'::jsonb, $4, $5, $6)
                 ON CONFLICT (user_id) DO UPDATE
                 SET user_name = EXCLUDED.user_name,
+                    catchlist_date = COALESCE(
+                        NULLIF(catchlist.catchlist_date, ''), EXCLUDED.catchlist_date
+                    ),
                     rank_name = EXCLUDED.rank_name,
                     total_exp = EXCLUDED.total_exp,
                     exp_needed = EXCLUDED.exp_needed
@@ -152,12 +155,12 @@ async def has_empty_catchlist(bot: discord.Client, user_id: int) -> bool:
 
 
 async def reset_all_catchlist(bot: discord.Client):
-    # Reset all catchlist by deleting all columns except user_id and user_name for new monthly catchlist
+    # Keep user identities while clearing the previous month's catchlist.
     try:
         async with bot.pg_pool.acquire() as conn:
             await conn.execute("""
                 UPDATE catchlist
-                SET catchlist_date = NULL,
+                SET catchlist_date = '',
                     catchlist_mons = '[]'::jsonb,
                     rank_name = NULL,
                     total_exp = NULL,
@@ -173,6 +176,7 @@ async def reset_all_catchlist(bot: discord.Client):
             message=f"Error resetting all catchlists: {e}",
             label="CatchlistDB",
         )
+        raise
 
 
 async def update_completion_status(

@@ -156,7 +156,7 @@ async def setup_scheduler(bot):
             "monthly_catchlist_reset",
             day_of_month=1,
             hour=0,
-            minute=22,
+            minute=0,
             args=[bot],
             timezone=NYC,
         )

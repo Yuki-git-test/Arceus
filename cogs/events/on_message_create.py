@@ -36,6 +36,7 @@ from utils.listener_func.berry_water_listener import (
     handle_mulch_message,
 )
 from utils.listener_func.bud_ev_listener import handle_pokemeow_embed_sync
+from utils.listener_func.catchlist_balls_listener import catchlist_balls_listener
 from utils.listener_func.catchlist_cl_compact_listener import (
     is_catchlist_compact_embed,
     parse_catchlist_cl_compact,
@@ -189,6 +190,9 @@ class MessageCreateListener(commands.Cog):
 
         try:
             content = message.content
+            if not message.author.bot and content.strip().lower() == "!cl_balls":
+                await catchlist_balls_listener(message)
+                return
             # ————————————————————————————————
             # 🩵 CC Bump Reminder Listener
             # ————————————————————————————————

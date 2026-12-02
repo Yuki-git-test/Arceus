@@ -5,12 +5,17 @@ from unittest.mock import AsyncMock, patch
 import discord
 
 from Constants.aesthetic import Emojis_Balls
+from utils.cache.cache_list import catchlist_cache
 from utils.essentials.ball_names import normalize_ball_type
 from utils.essentials.balls_to_bring import build_balls_to_bring_embed
+from utils.listener_func.catchlist_balls_listener import catchlist_balls_listener
 from utils.listener_func import catchlist_cl_compact_listener, catchlist_cl_listener
 
 
 class BallsToBringTests(unittest.TestCase):
+    def setUp(self):
+        self.member = SimpleNamespace(display_name="tester", avatar=None)
+
     def test_accented_pokeball_normalizes(self):
         self.assertEqual(normalize_ball_type("Poké Ball"), "pokeball")
 
@@ -23,7 +28,8 @@ class BallsToBringTests(unittest.TestCase):
                 {"catch_type": ";p", "ball_type": "pokeball", "completion": False},
                 {"catch_type": ";fish", "ball_type": "lureball", "completion": False},
                 {"catch_type": ";safarizone", "ball_type": "safariball", "completion": False},
-            ]
+            ],
+            self.member,
         )
         self.assertEqual(embed.title, "Balls to Bring")
         self.assertEqual([f.name for f in embed.fields], [";p", ";f"])
@@ -39,7 +45,8 @@ class BallsToBringTests(unittest.TestCase):
             [
                 {"catch_type": c, "ball_type": b, "completion": False}
                 for c in (";p", ";fish") for b in balls
-            ]
+            ],
+            self.member,
         )
         self.assertEqual(
             embed.fields[0].value,
@@ -69,7 +76,8 @@ class BallsToBringTests(unittest.TestCase):
     def test_no_embed_when_only_safari(self):
         self.assertIsNone(
             build_balls_to_bring_embed(
-                [{"catch_type": ";safarizone", "ball_type": "safariball", "completion": False}]
+                [{"catch_type": ";safarizone", "ball_type": "safariball", "completion": False}],
+                self.member,
             )
         )
 
@@ -81,7 +89,8 @@ class BallsToBringTests(unittest.TestCase):
                 {"catch_type": ";p", "ball_type": "greatball", "completion": False},
                 {"catch_type": ";fish", "ball_type": "heavyball", "completion": False},
                 {"catch_type": ";fish", "ball_type": "lureball", "completion": True},
-            ]
+            ],
+            self.member,
         )
         self.assertEqual([(field.name, field.value) for field in embed.fields], [
             (";p", Emojis_Balls.greatball),
@@ -92,13 +101,13 @@ class BallsToBringTests(unittest.TestCase):
         self.assertIsNone(build_balls_to_bring_embed([
             {"catch_type": ";p", "ball_type": "heavyball", "completion": True},
             {"catch_type": ";fish", "ball_type": "lureball", "completion": True},
-        ]))
+        ], self.member))
 
     def test_command_with_only_completed_pokemon_has_no_field(self):
         embed = build_balls_to_bring_embed([
             {"catch_type": ";p", "ball_type": "heavyball", "completion": True},
             {"catch_type": ";fish", "ball_type": "lureball", "completion": False},
-        ])
+        ], self.member)
         self.assertEqual([(field.name, field.value) for field in embed.fields], [
             (";f", Emojis_Balls.Lure_Ball),
         ])
@@ -107,7 +116,7 @@ class BallsToBringTests(unittest.TestCase):
 class CatchlistListenerBallsTests(unittest.IsolatedAsyncioTestCase):
     async def run_listener(self, compact, all_complete):
         module = catchlist_cl_compact_listener if compact else catchlist_cl_listener
-        member = SimpleNamespace(id=1, name="tester", display_name="tester")
+        member = SimpleNamespace(id=1, name="tester", display_name="tester", avatar=None)
         rows = [
             ("✅", "Pikachu", "Heavy Ball", ";p"),
             ("✅" if all_complete else "⬜", "Eevee", "Great Ball", ";p"),
@@ -162,6 +171,59 @@ class CatchlistListenerBallsTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(compact=compact):
                 kwargs = await self.run_listener(compact, all_complete=True)
                 self.assertNotIn("embed", kwargs)
+
+
+class CatchlistBallsTriggerTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.member = SimpleNamespace(
+            id=123, display_name="tester", avatar=None, bot=False
+        )
+        self.message = SimpleNamespace(
+            author=self.member,
+            reply=AsyncMock(),
+        )
+
+    async def test_reply_uses_requesting_users_incomplete_balls_without_content(self):
+        with patch.dict(catchlist_cache, {
+            123: {"catchlist_mons": [
+                {"catch_type": ";p", "ball_type": "greatball", "completion": False},
+                {"catch_type": ";p", "ball_type": "heavyball", "completion": True},
+            ]},
+            456: {"catchlist_mons": [
+                {"catch_type": ";fish", "ball_type": "lureball", "completion": False},
+            ]},
+        }, clear=True):
+            await catchlist_balls_listener(self.message)
+
+        self.message.reply.assert_awaited_once()
+        args, kwargs = self.message.reply.await_args
+        self.assertEqual(args, ())
+        self.assertEqual(kwargs["embed"].title, "Balls to Bring")
+        self.assertEqual(
+            [(field.name, field.value) for field in kwargs["embed"].fields],
+            [(";p", Emojis_Balls.greatball)],
+        )
+        self.assertFalse(kwargs["mention_author"])
+
+    async def test_missing_or_empty_catchlist_prompts_to_scroll_pages(self):
+        for saved in (None, {"catchlist_mons": []}):
+            with self.subTest(saved=saved):
+                self.message.reply.reset_mock()
+                with patch.dict(catchlist_cache, {123: saved} if saved else {}, clear=True):
+                    await catchlist_balls_listener(self.message)
+                self.message.reply.assert_awaited_once()
+                response = self.message.reply.await_args.args[0]
+                self.assertIn(";catchlist", response)
+                self.assertIn("pages", response)
+
+    async def test_completed_catchlist_reports_no_balls_needed(self):
+        with patch.dict(catchlist_cache, {
+            123: {"catchlist_mons": [
+                {"catch_type": ";p", "ball_type": "greatball", "completion": True},
+            ]},
+        }, clear=True):
+            await catchlist_balls_listener(self.message)
+        self.assertIn("No balls are needed", self.message.reply.await_args.args[0])
 
 
 if __name__ == "__main__":

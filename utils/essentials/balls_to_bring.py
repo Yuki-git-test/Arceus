@@ -42,11 +42,14 @@ def format_balls_to_bring(catch_list_mons: list[dict]) -> dict[str, str]:
     }
 
 
-def build_balls_to_bring_embed(catch_list_mons: list[dict]) -> discord.Embed | None:
+def build_balls_to_bring_embed(catch_list_mons: list[dict], member: discord.Member) -> discord.Embed | None:
     balls_by_command = format_balls_to_bring(catch_list_mons)
     if not balls_by_command:
         return None
+    footer_text = "Use !cl_balls to view your balls to bring"
     embed = discord.Embed(title="Balls to Bring", color=discord.Color.green())
+    embed.set_author(name=member.display_name, icon_url=member.avatar.url if member.avatar else None)
     for label, balls in balls_by_command.items():
         embed.add_field(name=label, value=balls[:1024], inline=False)
+    embed.set_footer(text=footer_text)
     return embed

@@ -410,7 +410,7 @@ async def parse_catchlist_cl_noncompact(
     try:
         # for response in _format_catchlist_embeds(data):
         #     await message.channel.send(embed=response)
-        balls_embed = build_balls_to_bring_embed(data["catch_list_mons"])
+        balls_embed = build_balls_to_bring_embed(data["catch_list_mons"], member)
         await message.channel.send(
             "Catchlist successfully saved!",
             **({"embed": balls_embed} if balls_embed else {}),

@@ -400,7 +400,7 @@ async def parse_catchlist_cl_compact(
         return None
     state.last_result = data
     try:
-        balls_embed = build_balls_to_bring_embed(data["catch_list_mons"])
+        balls_embed = build_balls_to_bring_embed(data["catch_list_mons"], member)
         await message.channel.send(
             "Catchlist successfully saved!",
             **({"embed": balls_embed} if balls_embed else {}),

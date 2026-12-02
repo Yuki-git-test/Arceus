@@ -2,9 +2,19 @@ import discord
 
 from utils.cache.catchlist_cache import get_user_data_in_catchlist
 from utils.essentials.balls_to_bring import build_balls_to_bring_embed
+from utils.logs import debug_log
 
 
 async def catchlist_balls_listener(message: discord.Message):
+    user_id = message.author.id
+    from utils.cache.user_alert_cache import fetch_user_alert_notify_cache
+
+    catchlist_alert_type = fetch_user_alert_notify_cache(user_id, "catchlist")
+
+    if not catchlist_alert_type:
+        debug_log(f"No catchlist alert info for member {user_id}")
+        return
+    
     catchlist = get_user_data_in_catchlist(message.author.id)
     if not catchlist or not catchlist["catchlist_mons"]:
         await message.reply(

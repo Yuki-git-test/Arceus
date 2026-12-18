@@ -290,7 +290,7 @@ class MessageCreateListener(commands.Cog):
                 ):
                     if (
                         first_embed.description
-                        and f"You can battle {SPECIAL_NPC_NAME} in"
+                        and f"You can battle {SPECIAL_NPC_NAME}"
                         in first_embed.description
                     ):
                         pretty_log(

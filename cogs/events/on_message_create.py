@@ -10,7 +10,7 @@ from Constants.variables import (
     CC_GUILD_ID,
     CC_PROMO_CHANNEL_ID,
     POKEMEOW_APPLICATION_ID,
-    
+
     PublicChannels,
     Server,
 )
@@ -131,7 +131,7 @@ triggers = {
 secret_santa_phrases = [
     "You sent <:PokeCoin:666879070650236928>",
     "to a random user!",
-    "Your odds to receive items was boosted by",
+    "Your odds to receive items were boosted by",
     "You received",
 ]
 CODE_USE_PATTERN = re.compile(r"\byou used a code to claim\b", re.IGNORECASE)

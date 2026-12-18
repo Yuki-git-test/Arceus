@@ -10,11 +10,13 @@ from Constants.variables import (
     CC_GUILD_ID,
     CC_PROMO_CHANNEL_ID,
     POKEMEOW_APPLICATION_ID,
-
     PublicChannels,
     Server,
 )
-from Constants.vn_allstars_constants import VN_ALLSTARS_TEXT_CHANNELS, CC_WB_SPAWN_CHANNEL_ID
+from Constants.vn_allstars_constants import (
+    CC_WB_SPAWN_CHANNEL_ID,
+    VN_ALLSTARS_TEXT_CHANNELS,
+)
 from utils.AR.promo import promo_team
 from utils.clan_wars.stats_listener import stats_command_listener
 
@@ -48,7 +50,6 @@ from utils.listener_func.catchlist_cl_listener import (
 from utils.listener_func.cc_promo_team_listener import promo_team_listener
 from utils.listener_func.cl_pokemon_spawn_listener import catchlist_spawn_listener
 from utils.listener_func.code_use_listener import send_code_claim_to_rs
-
 from utils.listener_func.ev_tracker_listener import handle_pokemeow_battle_message
 from utils.listener_func.faction_ball_listener import (
     extract_faction_ball_from_daily,
@@ -148,7 +149,7 @@ def get_number_after_exclamation(text):
     match = re.search(r"!\s*(\d+)", text)
     return match.group(1) if match else None
 
-
+SPECIAL_NPC_NAME = "XMAS Red"
 # 🐾────────────────────────────────────────────
 #        🌸 Message Create Listener Cog
 # 🐾────────────────────────────────────────────
@@ -267,37 +268,37 @@ class MessageCreateListener(commands.Cog):
             )
             lowered_content = content.lower() if content else ""
             # ————————————————————————————————
-            # 🩵 Special Battle NPC Listeners (Lusamine)
+            # 🩵 Special Battle NPC Listeners (XMAS RED)
             # ————————————————————————————————
             if first_embed:
                 if (
                     first_embed.description
-                    and "challenged <:lusamine:1557568454867943484> **Lusamine** to a battle!"
-                    in first_embed.description
+                    and "challenged" in first_embed.description
+                    and f"**{SPECIAL_NPC_NAME}** to a battle!" in first_embed.description
                 ):
                     pretty_log(
                         "info",
                         f"🔹 Matched Special Battle NPC Listener | message_id={message.id}",
                     )
                     await special_battle_npc_listener(
-                        bot=self.bot, message=message, npc_name="lusamine"
+                        bot=self.bot, message=message, npc_name=SPECIAL_NPC_NAME.lower()
                     )
             if first_embed:
                 if (
                     first_embed.title
-                    and "Lusamine challenge unavailable" in first_embed.title
+                    and f"Battle {SPECIAL_NPC_NAME}!" in first_embed.title
                 ):
                     if (
                         first_embed.description
-                        and "You can challenge Lusamine again"
+                        and f"You can battle {SPECIAL_NPC_NAME} in"
                         in first_embed.description
                     ):
                         pretty_log(
                             "info",
-                            f"🔹 Matched Special Battle NPC Timer Listener for Lusamine | message_id={message.id}",
+                            f"🔹 Matched Special Battle NPC Timer Listener for {SPECIAL_NPC_NAME} | message_id={message.id}",
                         )
                         await challenge_unavailable_listener(
-                            bot=self.bot, message=message, npc_name="lusamine"
+                            bot=self.bot, message=message, npc_name=SPECIAL_NPC_NAME.lower()
                         )
             # ————————————————————————————————
             # 🩵 Clan wars server message logic

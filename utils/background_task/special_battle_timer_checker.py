@@ -8,6 +8,7 @@ from utils.db.special_npc_timer_db_func import (
     fetch_due_special_battle_timers, remove_special_battle_timer)
 from utils.functions.retry_function import _retry_discord_call
 from utils.logs.pretty_log import pretty_log
+from utils.listener_func.special_battle_npc_listener import special_npc_id
 
 
 # 🍭 Helper function to fetch spooky_hour row
@@ -70,7 +71,7 @@ async def special_battle_timer_checker(bot: discord.Client):
             if member:
                 # Remove timer from database
                 content = f"{BATTLE_EMOJI} {member.mention}, you can now battle {display_npc_name} again!"
-                npc_id = NPC_ID_MAP.get(npc_name, npc_name)
+                npc_id = NPC_ID_MAP.get(npc_name, special_npc_id)
                 desc = f";b npc {npc_id}"
                 embed = discord.Embed(description=desc, color=0xC1B1A5)
                 try:

@@ -17,9 +17,9 @@ _MAX_REACTION_RETRIES = 3
 # Extracts the timestamp from a string like '<t:1766190355:R>'
 NPC_MAP = {
     "alph_scientist": 5,
-    "lusamine": 30,
+    "xmas red": 30,
 }
-
+special_npc_id = 964
 def extract_timestamp_from_message(content: str | None) -> int | None:
     """
     Extracts the integer timestamp from a Discord timestamp tag in the format <t:XXXXXXXXXX:R>.
